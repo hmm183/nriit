@@ -1,13 +1,18 @@
 from flask import Flask, request, jsonify, render_template
 import google.generativeai as genai
 import os
+from dotenv import load_dotenv
 
 # Initialize Flask app
 app = Flask(__name__)
 
-# Set up Gemini API Key (Ensure to replace with your actual API key)
-GEMINI_API_KEY = "USE YOUR OWN"  # Replace with your actual API Key
-#os.environ["GOOGLE_API_KEY"] = GEMINI_API_KEY  # Set Gemini API key as environment variable
+# Load environment variables
+load_dotenv()
+
+# Set up Gemini API Key from environment variables
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
 
 # Initialize the Gemini API model (e.g., gemini-1.5-flash)
 model = genai.GenerativeModel("gemini-1.5-flash")

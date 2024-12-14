@@ -4,6 +4,11 @@ from pdf2image import convert_from_path
 from PIL import Image
 from transformers import AutoTokenizer
 from pymongo import MongoClient
+import os
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 def ask_gpt_and_get_data(raw_data, clean_data):
     import google.generativeai as genai
@@ -15,7 +20,10 @@ def ask_gpt_and_get_data(raw_data, clean_data):
     prompt = "Given the patient data " + raw_data + " more data in the reference of this in cleaner version " + clean_data + " parse the data in 3 parts first is patient_name second is diagnosis and third is medication if you are unable to find the data in the given text leave it as unknown and the format your answer in this form, Patient Name : (data) , Diagnosis :(data) , Prescription :(data) and have no newline characters in the answer as well have space after each word"
     
 
-    genai.configure(api_key="USE YOUR OWN")
+    # API key is configured globally using the environment variable
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+    if GEMINI_API_KEY:
+        genai.configure(api_key=GEMINI_API_KEY)
     model = genai.GenerativeModel("gemini-1.5-flash")
     # Generate content using GPT (Gemini)
     response = model.generate_content(prompt)

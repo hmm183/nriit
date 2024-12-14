@@ -137,7 +137,7 @@ def imToString(image_path):
         return None
 
 def classify_invoice_data(extracted_text):
-    genai.configure(api_key="USE YOUR OWN")
+    genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 
     # Set up the model
     model = genai.GenerativeModel("gemini-1.5-flash")
@@ -374,7 +374,7 @@ def extract_invoice_data_from_ai(response_text):
     return total_bill, taxes, address_from, address_to
 
 def classify_invoice_data(extracted_text):
-    genai.configure(api_key="USE YOUR OWN")
+    genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 
     # Set up the model
     model = genai.GenerativeModel("gemini-1.5-flash")

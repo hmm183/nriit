@@ -4,6 +4,16 @@ import google.generativeai as genai
 import re
 import pymongo
 from pymongo import MongoClient
+import os
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+
+# Configure Gemini API
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
 
 # Path to Tesseract executable
 pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
@@ -58,7 +68,7 @@ def extract_invoice_data_from_ai(response_text):
     return total_bill, taxes, address_from, address_to
 
 def classify_invoice_data(extracted_text):
-    genai.configure(api_key="USE YOUR OWN")
+    # API key is configured globally
 
     # Set up the model
     model = genai.GenerativeModel("gemini-1.5-flash")

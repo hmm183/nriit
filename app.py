@@ -16,6 +16,15 @@ import pymongo
 from pymongo import MongoClient
 import os
 from werkzeug.utils import secure_filename
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+
+# Configure Gemini API
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
 
 # Initialize Flask app
 app = Flask(__name__)
@@ -131,7 +140,7 @@ def extract_invoice_data_from_ai(response_text):
     return total_bill, taxes, address_from, address_to
 
 def classify_invoice_data(extracted_text):
-    genai.configure(api_key="USE YOUR OWN")
+    # API key is configured globally
 
     # Set up the model
     model = genai.GenerativeModel("gemini-1.5-flash")
@@ -176,7 +185,7 @@ def ask_gpt_and_get_data(raw_data, clean_data):
     prompt = "Given the patient data " + raw_data + " more data in the reference of this in cleaner version " + clean_data + " parse the data in 3 parts first is patient_name second is diagnosis and third is medication if you are unable to find the data in the given text leave it as unknown and the format your answer in this form, Patient Name : (data) , Diagnosis :(data) , Prescription :(data) and have no newline characters in the answer as well have space after each word"
     
 
-    genai.configure(api_key="USE YOUR OWN")
+    # API key is configured globally
     model = genai.GenerativeModel("gemini-1.5-flash")
     # Generate content using GPT (Gemini)
     response = model.generate_content(prompt)
@@ -391,6 +400,21 @@ def upload_medical():
 def chat():
     return render_template('chatbot.html')
 
+@app.route('/ask-chatbot', methods=['POST'])
+def ask_chatbot():
+    user_question = request.json.get('question')
+
+    if not user_question:
+        return jsonify({"error": "No question provided"}), 400
+
+    try:
+        model = genai.GenerativeModel("gemini-1.5-flash")
+        response = model.generate_content(user_question)
+        answer = response.text
+        return jsonify({"answer": answer})
+    except Exception as e:
+        return jsonify({"error": f"Error from Gemini API: {str(e)}"}), 500
+
 db_medical = client['medical_data']  # Medical Database
 collection_medical = db_medical['medical_records']  # Medical Collection
 
@@ -425,7 +449,7 @@ def medical_chat():
         Previous Treatments: {previous_treatments}
         Given the symptoms and history, suggest a possible diagnosis and treatment plan.
         """
-        genai.configure(api_key="USE YOUR OWN") # Ensure to replace with your Gemini API key
+        # API key is configured globally
         # Get response from Gemini
         model = genai.GenerativeModel("gemini-1.5-flash")
         response = model.generate_content(prompt)

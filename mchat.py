@@ -3,9 +3,15 @@ import os
 import json
 import re
 from pymongo import MongoClient
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 # Configure Gemini API key
-genai.configure(api_key="USE YOUR OWN") # Ensure to replace with your Gemini API key
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
 
 # Connect to MongoDB
 client = MongoClient("mongodb://localhost:27017/")  # Replace with your MongoDB connection string

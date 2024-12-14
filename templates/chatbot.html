@@ -172,10 +172,6 @@
     const chatbox = document.getElementById("chatbox");
     const closeChatbox = document.getElementById("close-chatbox");
 
-    // Updated Gemini API URL and Key
-    const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent";
-    const API_KEY = "USE YOUR OWN"; // Your provided API key
-
     // Function to append messages to the chat area
     function appendMessage(sender, message) {
       const messageDiv = document.createElement("div");
@@ -197,59 +193,30 @@
       userInput.value = "";
 
       try {
-        const requestBody = {
-          contents: [
-            {
-              parts: [
-                { text: message }  // Dynamically use the user's message
-              ]
-            }
-          ]
-        };
-
-        // Call Gemini API with the updated endpoint and key
-        const response = await fetch(`${API_URL}?key=${API_KEY}`, {
+        // Call Flask backend instead of exposing API key on the client side
+        const response = await fetch("/ask-chatbot", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(requestBody)
+            body: JSON.stringify({ question: message })
         });
 
-
-        // Check if the API request was successful
+        // Check if the request was successful
         if (!response.ok) {
           console.error("API Error:", response.status, response.statusText);
           appendMessage("bot", "Error: Unable to reach the API.");
           return;
         }
 
-        // Log the response for debugging
         const data = await response.json();
 
-        // Check if 'candidates' exists and has at least one element
-        if (data.candidates && data.candidates.length > 0) {
-            const firstCandidate = data.candidates[0];
-
-            // Check if 'content' exists within the first candidate
-            if (firstCandidate.content && Array.isArray(firstCandidate.content.parts)) {
-                const parts = firstCandidate.content.parts;
-
-                // Check if 'parts' array contains any items and has the 'text' property
-                if (parts.length > 0 && parts[0].text) {
-                    const botMessage = parts[0].text;
-                    appendMessage("bot", botMessage);
-                } 
-                else {
-                    appendMessage("bot", "No valid text found in the response.");
-                }
-            } 
-            else {
-                appendMessage("bot", "No content found in the response.");
-            }
-        } 
-        else {
-            appendMessage("bot", "No valid response received.");
+        if (data.answer) {
+            appendMessage("bot", data.answer);
+        } else if (data.error) {
+            appendMessage("bot", `Error: ${data.error}`);
+        } else {
+            appendMessage("bot", "No response received.");
         }
 
       } catch (error) {
