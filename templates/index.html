@@ -1,130 +1,66 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YOLO Detection Stream</title>
-    <style>
-        /* Global Styles */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            height: 100vh;
-            background: url('https://source.unsplash.com/1600x900/?technology,ai') no-repeat center center fixed;
-            background-size: cover;
-            overflow: hidden;
-            color: white;
-            box-sizing: border-box;
-        }
+{% extends "base.html" %}
+{% block title %}Live Vision &amp; Dashboard &middot; NRIIT AI Suite{% endblock %}
 
-        /* Top Nav Styles */
-        nav {
-            width: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
-            position: fixed;
-            top: 0;
-            left: 0;
-            padding: 10px 0;
-            display: flex;
-            justify-content: center;
-            z-index: 100;
-        }
+{% block content %}
+<div class="card">
+    <h1>NRIIT AI Vision &amp; Document Intelligence</h1>
+    <p class="subtitle">
+        Unified workspace for real-time YOLOv5 object detection, invoice &amp; clinical OCR extraction,
+        patient record lookups, and Gemini-powered Q&amp;A.
+    </p>
+    <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.75rem;">
+        <span class="badge">Storage: {{ system_status.storage_backend }}</span>
+        <span class="badge {% if not system_status.tesseract_available %}badge-warn{% endif %}">
+            Tesseract OCR: {{ 'ready' if system_status.tesseract_available else 'not found' }}
+        </span>
+        <span class="badge {% if not system_status.yolo_model_exists %}badge-warn{% endif %}">
+            YOLO Weights: {{ 'ready' if system_status.yolo_model_exists else 'will auto-download' }}
+        </span>
+        <span class="badge {% if not system_status.gemini_configured %}badge-warn{% endif %}">
+            Gemini API: {{ 'configured' if system_status.gemini_configured else 'heuristic/offline mode' }}
+        </span>
+    </div>
+</div>
 
-        nav a {
-            color: white;
-            font-size: 1rem;
-            padding: 12px 20px;
-            text-decoration: none;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin: 0 10px;
-            transition: background-color 0.3s;
-        }
-
-        nav a:hover {
-            background-color: rgba(255, 255, 255, 0.2);
-            border-radius: 4px;
-        }
-
-        /* Video Card Styles */
-        .video-card {
-            background: rgba(0, 0, 0, 0.6);
-            padding: 15px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-            border-radius: 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: 80%;
-            max-width: 600px;
-            text-align: center;
-            margin-top: 80px; /* To avoid overlap with nav */
-            transform: scale(1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .video-card:hover {
-            transform: scale(1.05);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-        }
-
-        .video-card video, .video-card img {
-            width: 100%;
-            height: auto;
-            border-radius: 8px;
-            border: 2px solid rgba(255, 255, 255, 0.7);
-            margin-bottom: 15px;
-        }
-
-        .description {
-            font-size: 1rem;
-            color: #ddd;
-            margin-top: 10px;
-            text-align: center;
-            max-width: 80%;
-            line-height: 1.6;
-        }
-
-        /* Animation for smooth page load */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
-        }
-
-        body {
-            animation: fadeIn 1.5s ease-in-out;
-        }
-    </style>
-</head>
-<body>
-    <!-- Top Navbar -->
-    <nav>
-        <a href="http://127.0.0.1:5000/">Home</a>
-        <a href="http://127.0.0.1:5000/invoices">Invoices</a>
-        <a href="http://127.0.0.1:5000/medical">Medical Reports</a>
-        <a href="http://127.0.0.1:5000/chatbot">Chatbot</a>
-        <a href="http://127.0.0.1:5000/medical-chat">MChat</a>
-        <a href="http://127.0.0.1:5000/real">Query</a>
-
-    </nav>
-
-    <!-- Video Stream Section -->
-    <div class="video-card">
-        <h1>Real Time Detection</h1>
-        <img src="{{ url_for('video_feed') }}" alt="Video stream" />
-        <div class="description">
-            <p>Watch real-time object detection in action. Our YOLO model identifies objects with high precision and speed, making it perfect for live use cases.</p>
+<div class="grid-2">
+    <div class="card">
+        <h2>Real-Time Camera Feed</h2>
+        <p class="subtitle">Streams live YOLOv5 detections when a local webcam is attached.</p>
+        <div id="stream-wrapper" style="border-radius:10px; overflow:hidden; border:1px solid var(--border); background:#090d16; min-height:240px; display:flex; align-items:center; justify-content:center;">
+            <img id="live-stream" src="{{ url_for('video_feed') }}" alt="Live YOLO Detection Stream"
+                 style="width:100%; display:block;"
+                 onerror="document.getElementById('live-stream').style.display='none'; document.getElementById('stream-fallback').style.display='block';" />
+            <div id="stream-fallback" style="display:none; padding:1.5rem; text-align:center; color:var(--muted);">
+                No local camera stream detected on this host.<br><br>
+                <a class="btn" href="{{ url_for('upload_image') }}">Upload an Image for Detection</a>
+            </div>
         </div>
     </div>
-</body>
-</html>
+
+    <div class="card">
+        <h2>Available Modules</h2>
+        <div class="grid-3" style="margin-top:0.75rem;">
+            <div>
+                <strong>Invoice OCR</strong>
+                <p class="subtitle" style="font-size:0.88rem;">Extract total, tax, vendor, and billing addresses from receipt images.</p>
+                <a class="btn btn-secondary" href="{{ url_for('invoices') }}">Open Invoices</a>
+            </div>
+            <div>
+                <strong>Medical OCR</strong>
+                <p class="subtitle" style="font-size:0.88rem;">Parse PDF &amp; scanned prescriptions into patient records.</p>
+                <a class="btn btn-secondary" href="{{ url_for('medical') }}">Open Medical OCR</a>
+            </div>
+            <div>
+                <strong>Patient Lookup</strong>
+                <p class="subtitle" style="font-size:0.88rem;">Query stored diagnoses &amp; care summaries by patient name.</p>
+                <a class="btn btn-secondary" href="{{ url_for('medical_chat') }}">Patient Chat</a>
+            </div>
+            <div>
+                <strong>Object Query</strong>
+                <p class="subtitle" style="font-size:0.88rem;">Detect objects in still images and ask interactive questions.</p>
+                <a class="btn btn-secondary" href="{{ url_for('upload_image') }}">Upload Image</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

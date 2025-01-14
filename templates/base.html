@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NRIIT AI Suite{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --surface: #111827;
+            --surface-alt: #1f2937;
+            --border: #2d3748;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --info: #38bdf8;
+            --danger: #f87171;
+            --warn: #fbbf24;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #132a3e 0%, var(--bg) 55%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background: rgba(17, 24, 39, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .nav-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0.85rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .brand {
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: 0.03em;
+            color: var(--accent);
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            padding: 0.45rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
+        }
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(16, 185, 129, 0.14);
+            color: var(--text);
+        }
+        main {
+            max-width: 1140px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1.25rem;
+            flex: 1;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.5rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+            margin-bottom: 1.5rem;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.25rem;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+        h1 { margin: 0 0 0.5rem; font-size: 1.75rem; }
+        h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
+        p.subtitle { color: var(--muted); margin-top: 0; line-height: 1.5; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.65rem 1.2rem;
+            border-radius: 8px;
+            border: none;
+            background: var(--accent);
+            color: #052e16;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn:hover { background: var(--accent-hover); color: #fff; }
+        .btn-secondary {
+            background: var(--surface-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover { background: #374151; }
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        input[type="text"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 0.65rem 0.8rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface-alt);
+            color: var(--text);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+        .alert {
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            font-size: 0.94rem;
+        }
+        .alert-error {
+            background: rgba(248, 113, 113, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            color: #fecaca;
+        }
+        .alert-info {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #bae6fd;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .badge-warn {
+            background: rgba(251, 191, 36, 0.15);
+            color: var(--warn);
+            border-color: rgba(251, 191, 36, 0.35);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+        th, td {
+            padding: 0.65rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th { color: var(--muted); font-weight: 600; }
+        pre.ocr-box {
+            background: #090d16;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.84rem;
+            color: #cbd5e1;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 1rem;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+    </style>
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+    <header>
+        <div class="nav-inner">
+            <a class="brand" href="{{ url_for('index') }}">NRIIT AI Suite</a>
+            <nav class="nav-links">
+                <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Live Vision</a>
+                <a href="{{ url_for('invoices') }}" class="{% if request.endpoint == 'invoices' %}active{% endif %}">Invoices</a>
+                <a href="{{ url_for('medical') }}" class="{% if request.endpoint == 'medical' %}active{% endif %}">Medical Reports</a>
+                <a href="{{ url_for('chatbot_page') }}" class="{% if request.endpoint == 'chatbot_page' %}active{% endif %}">AI Chatbot</a>
+                <a href="{{ url_for('medical_chat') }}" class="{% if request.endpoint == 'medical_chat' %}active{% endif %}">Patient Lookup</a>
+                <a href="{{ url_for('upload_image') }}" class="{% if request.endpoint == 'upload_image' %}active{% endif %}">Object Query</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {% if category == 'error' %}alert-error{% else %}alert-info{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        NRIIT Hackathon &middot; Computer Vision, OCR &amp; Clinical Document Suite
+    </footer>
+</body>
+</html>
