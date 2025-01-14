@@ -1,4 +1,5 @@
+"""Vercel serverless WSGI entrypoint exposing the Flask app."""
+
 from app import app
 
-def handler(request):
-    return app(request)
+__all__ = ["app"]
